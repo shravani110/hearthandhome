@@ -1,0 +1,386 @@
+ <!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>The Hearth & Home | Guest</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#9b3f2b", "primary-container": "#bb5640",
+                        "surface": "#f9f9fc", "surface-container-low": "#f3f3f6", "surface-container-lowest": "#ffffff",
+                        "on-surface": "#1a1c1e", "on-surface-variant": "#56423e", "tertiary": "#00685e",
+                        "outline-variant": "#dcc0ba"
+                    },
+                    fontFamily: { "headline": ["Noto Serif"], "body": ["Manrope"], "label": ["Manrope"] },
+                    borderRadius: { "xl": "1.5rem" }
+                }
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-nav { backdrop-filter: blur(20px); background: rgba(249, 249, 252, 0.85); }
+        .editorial-gradient { background: linear-gradient(135deg, #9b3f2b 0%, #bb5640 100%); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-primary/20 pb-48">
+
+    <div id="screen-checkin" class="min-h-screen relative flex items-center justify-center p-6 overflow-hidden bg-surface">
+        
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=1920" class="w-full h-full object-cover opacity-80" alt="Restaurant Interior">
+            <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/90 to-surface/20"></div>
+        </div>
+
+        <div class="relative z-10 w-full max-w-md text-center flex flex-col items-center mt-20">
+            
+            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6 backdrop-blur-md border border-primary/20 shadow-[0_8px_32px_rgba(155,63,43,0.1)]">
+                <span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">restaurant</span>
+            </div>
+            
+            <h1 class="text-6xl md:text-7xl font-headline font-bold text-on-surface mb-4 tracking-tight leading-none">The Hearth <br>& Home</h1>
+            <p class="font-serif text-on-surface-variant mb-12 text-xl italic">Crafting moments around the fire.</p>
+            
+            <div class="bg-surface-container-lowest/70 backdrop-blur-xl p-8 rounded-[2.5rem] shadow-[0_16px_40px_rgba(26,28,30,0.06)] border border-white/60 w-full relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-32 h-32 bg-primary/10 blur-3xl rounded-full"></div>
+
+                <p class="font-label uppercase tracking-[0.2em] text-[10px] text-on-surface-variant mb-6 font-bold relative z-10">Enter Table Number</p>
+                
+                <div class="relative group mb-8 z-10">
+                    <input id="table-input" type="number" min="1" max="30" placeholder="00" class="w-2/3 mx-auto bg-transparent border-b-2 border-outline-variant/40 focus:border-primary focus:ring-0 text-center text-6xl font-headline py-2 outline-none transition-colors placeholder:text-outline-variant/30 text-primary">
+                </div>
+                
+                <button onclick="openTable()" class="w-full editorial-gradient text-white py-5 rounded-xl font-bold text-lg tracking-wider shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-3 relative z-10">
+                    Open Table <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                </button>
+            </div>
+            
+            <p class="mt-12 font-label text-[9px] uppercase tracking-[0.2em] text-outline-variant opacity-60">Epicurean Perspective • Hospitality Reimagined</p>
+        </div>
+    </div>
+
+    <div id="screen-menu" class="hidden">
+        <header class="fixed top-0 w-full z-40 glass-nav px-6 py-4 flex justify-between items-center shadow-sm">
+            <div class="flex items-center gap-3">
+                <button onclick="backToCheckin()" class="material-symbols-outlined text-primary p-2 -ml-2 rounded-full hover:bg-surface-container-low transition-colors">arrow_back</button>
+                <h1 class="font-headline italic font-bold text-lg text-primary">Table <span id="display-table"></span></h1>
+            </div>
+            <button onclick="viewBill()" class="bg-surface-container-low text-primary px-4 py-2 rounded-full font-bold text-xs uppercase tracking-widest active:scale-95 flex items-center gap-2">
+                <span class="material-symbols-outlined text-sm">receipt_long</span> View Bill
+            </button>
+        </header>
+
+        <main class="pt-24 px-6 max-w-3xl mx-auto">
+            <h2 class="text-4xl font-headline mb-8">Curated Menu</h2>
+
+            <h3 class="font-label uppercase tracking-widest text-xs text-on-surface-variant mb-4 mt-8">Appetizers</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                <div class="bg-surface-container-lowest rounded-xl p-4 flex justify-between items-center shadow-sm">
+                    <div><h4 class="font-headline text-lg">Heirloom Burrata</h4><span class="text-primary font-bold">$18.50</span></div>
+                    <button onclick="addToCart('Heirloom Burrata', 18.50)" class="p-2 bg-surface-container-low text-primary rounded-full"><span class="material-symbols-outlined">add</span></button>
+                </div>
+                <div class="bg-surface-container-lowest rounded-xl p-4 flex justify-between items-center shadow-sm">
+                    <div><h4 class="font-headline text-lg">Wagyu Tartare</h4><span class="text-primary font-bold">$24.00</span></div>
+                    <button onclick="addToCart('Wagyu Tartare', 24.00)" class="p-2 bg-surface-container-low text-primary rounded-full"><span class="material-symbols-outlined">add</span></button>
+                </div>
+            </div>
+
+            <h3 class="font-label uppercase tracking-widest text-xs text-on-surface-variant mb-4 mt-8">Main Courses</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                <div class="bg-surface-container-lowest rounded-xl p-4 flex justify-between items-center shadow-sm border-l-4 border-primary">
+                    <div><h4 class="font-headline text-lg">Dry-Aged Ribeye</h4><span class="text-primary font-bold">$58.00</span></div>
+                    <button onclick="addToCart('Dry-Aged Ribeye', 58.00)" class="p-2 bg-surface-container-low text-primary rounded-full"><span class="material-symbols-outlined">add</span></button>
+                </div>
+                <div class="bg-surface-container-lowest rounded-xl p-4 flex justify-between items-center shadow-sm">
+                    <div><h4 class="font-headline text-lg">Mushroom Risotto</h4><span class="text-primary font-bold">$32.00</span></div>
+                    <button onclick="addToCart('Mushroom Risotto', 32.00)" class="p-2 bg-surface-container-low text-primary rounded-full"><span class="material-symbols-outlined">add</span></button>
+                </div>
+            </div>
+
+            <h3 class="font-label uppercase tracking-widest text-xs text-on-surface-variant mb-4 mt-8">Drinks & Desserts</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-16">
+                <div class="bg-surface-container-lowest rounded-xl p-4 flex justify-between items-center shadow-sm">
+                    <div><h4 class="font-headline text-lg">Smoked Old Fashioned</h4><span class="text-primary font-bold">$16.00</span></div>
+                    <button onclick="addToCart('Old Fashioned', 16.00)" class="p-2 bg-surface-container-low text-primary rounded-full"><span class="material-symbols-outlined">add</span></button>
+                </div>
+                <div class="bg-surface-container-lowest rounded-xl p-4 flex justify-between items-center shadow-sm">
+                    <div><h4 class="font-headline text-lg">Midnight Mousse</h4><span class="text-primary font-bold">$14.00</span></div>
+                    <button onclick="addToCart('Midnight Mousse', 14.00)" class="p-2 bg-surface-container-low text-primary rounded-full"><span class="material-symbols-outlined">add</span></button>
+                </div>
+            </div>
+        </main>
+
+        <footer class="fixed bottom-0 left-0 w-full z-40 glass-nav px-6 pt-4 pb-8 shadow-[0_-8px_32px_rgba(26,28,30,0.12)] rounded-t-[2.5rem]">
+            <div class="max-w-3xl mx-auto flex items-center gap-4">
+                <div class="flex items-center bg-surface-container-lowest px-5 py-4 rounded-xl shadow-sm">
+                    <span class="material-symbols-outlined text-primary mr-2" style="font-variation-settings: 'FILL' 1">skillet</span>
+                    <span id="cart-count" class="font-headline text-xl text-on-surface font-bold">0</span>
+                </div>
+                <button onclick="sendToKitchen()" class="flex-1 editorial-gradient text-white py-5 rounded-xl font-bold tracking-widest uppercase shadow-lg shadow-primary/20 active:scale-[0.98] transition-transform">
+                    <span id="btn-text">Send Batch to Kitchen</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <div id="screen-bill" class="hidden min-h-screen pt-24 px-6 max-w-2xl mx-auto pb-40">
+        <button onclick="backToMenu()" class="flex items-center gap-2 text-primary font-bold uppercase text-xs mb-8 active:scale-95 transition-transform hover:opacity-80">
+            <span class="material-symbols-outlined text-sm">arrow_back</span> Back to Menu
+        </button>
+        
+        <h2 class="text-4xl font-headline mb-2">Your Bill & Live Status</h2>
+        <p class="text-on-surface-variant mb-8">Track your orders and complete payment when you are ready.</p>
+        
+        <ul id="bill-list" class="space-y-4 mb-8"></ul>
+        
+        <div class="border-t border-outline-variant/30 pt-4 mb-10 flex justify-between items-center">
+            <span class="text-2xl font-headline">Grand Total</span>
+            <span id="bill-total" class="text-3xl font-headline font-bold text-primary">$0.00</span>
+        </div>
+
+        <h3 class="font-bold text-sm uppercase tracking-widest mb-4">Complete Your Payment</h3>
+        <div class="space-y-3">
+            <button onclick="processPayment('Paytm / PhonePe (UPI)')" class="w-full bg-[#002970] text-white py-5 rounded-xl font-bold text-lg flex justify-center items-center gap-3 active:scale-95 transition-transform shadow-md">
+                <span class="material-symbols-outlined">qr_code_scanner</span> Paytm / PhonePe (UPI)
+            </button>
+            <button onclick="processPayment('Credit/Debit Card')" class="w-full editorial-gradient text-white py-5 rounded-xl font-bold text-lg flex justify-center items-center gap-3 active:scale-95 transition-transform shadow-md">
+                <span class="material-symbols-outlined">credit_card</span> Pay with Card
+            </button>
+            <button onclick="processPayment('Cash')" class="w-full bg-surface-container-highest text-on-surface py-5 rounded-xl font-bold text-lg flex justify-center items-center gap-3 active:scale-95 transition-transform shadow-sm">
+                <span class="material-symbols-outlined">payments</span> Pay with Cash
+            </button>
+        </div>
+    </div>
+
+    <div id="screen-rating" class="hidden min-h-screen relative flex items-center justify-center p-6 bg-surface">
+        <div class="bg-surface-container-lowest/80 backdrop-blur-xl p-10 rounded-[2.5rem] shadow-[0_16px_40px_rgba(26,28,30,0.06)] border border-white/60 w-full max-w-md text-center">
+            <div class="w-20 h-20 bg-tertiary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                <span class="material-symbols-outlined text-tertiary text-4xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+            </div>
+            
+            <h2 class="text-4xl font-headline font-bold text-on-surface mb-3">Payment Complete</h2>
+            <p class="font-body text-on-surface-variant mb-10 text-lg">How was your dining experience with us tonight?</p>
+            
+            <div class="flex justify-center gap-2 mb-10" id="star-container">
+                <span onclick="submitFeedback(1)" class="material-symbols-outlined text-5xl cursor-pointer text-outline-variant hover:text-primary transition-colors" style="font-variation-settings: 'FILL' 1;">star</span>
+                <span onclick="submitFeedback(2)" class="material-symbols-outlined text-5xl cursor-pointer text-outline-variant hover:text-primary transition-colors" style="font-variation-settings: 'FILL' 1;">star</span>
+                <span onclick="submitFeedback(3)" class="material-symbols-outlined text-5xl cursor-pointer text-outline-variant hover:text-primary transition-colors" style="font-variation-settings: 'FILL' 1;">star</span>
+                <span onclick="submitFeedback(4)" class="material-symbols-outlined text-5xl cursor-pointer text-outline-variant hover:text-primary transition-colors" style="font-variation-settings: 'FILL' 1;">star</span>
+                <span onclick="submitFeedback(5)" class="material-symbols-outlined text-5xl cursor-pointer text-outline-variant hover:text-primary transition-colors" style="font-variation-settings: 'FILL' 1;">star</span>
+            </div>
+
+            <p class="font-label text-[9px] uppercase tracking-[0.2em] text-outline-variant opacity-60">Epicurean Perspective • Hospitality Reimagined</p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+        import { getDatabase, ref, push, onValue, update } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-database.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+
+        // *** YOUR FIREBASE KEYS ***
+        const firebaseConfig = {
+            apiKey: "AIzaSyDH1juunh7_BhkdR8pVtl8LUMPAt9FlyxE",
+            authDomain: "the-hearth-and-home.firebaseapp.com",
+            databaseURL: "https://the-hearth-and-home-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "the-hearth-and-home",
+            storageBucket: "the-hearth-and-home.firebasestorage.app",
+            messagingSenderId: "674762705360",
+            appId: "1:674762705360:web:3351adabc79ac15f4e51d5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
+        signInAnonymously(auth);
+
+        let currentTable = null;
+        let unsentCart = [];       
+        let liveDatabaseOrders = []; 
+
+        // Navigation
+        window.openTable = function() {
+            const inputValue = parseInt(document.getElementById('table-input').value, 10);
+            if(isNaN(inputValue) || inputValue < 1 || inputValue > 30) {
+                return alert("Please enter a valid table number between 1 and 30.");
+            }
+            
+            currentTable = inputValue;
+            document.getElementById('display-table').innerText = currentTable;
+            
+            const ordersRef = ref(db, 'orders/');
+            onValue(ordersRef, (snapshot) => {
+                liveDatabaseOrders = [];
+                snapshot.forEach((child) => {
+                    const order = child.val();
+                    if(order.table === currentTable && order.status !== "Paid") {
+                        order.id = child.key; 
+                        liveDatabaseOrders.push(order);
+                    }
+                });
+                if(!document.getElementById('screen-bill').classList.contains('hidden')) {
+                    renderBill();
+                }
+            });
+
+            document.getElementById('screen-checkin').classList.add('hidden');
+            document.getElementById('screen-menu').classList.remove('hidden');
+        };
+
+        window.backToCheckin = function() {
+            if(unsentCart.length > 0 || liveDatabaseOrders.length > 0) {
+                if(!confirm("Warning: Leaving this screen will clear your current session. Continue?")) return;
+            }
+            currentTable = null;
+            unsentCart = [];
+            document.getElementById('cart-count').innerText = "0";
+            document.getElementById('table-input').value = "";
+            document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-checkin').classList.remove('hidden');
+        };
+
+        // Cart Actions
+        window.addToCart = function(name, price) {
+            unsentCart.push({name, price});
+            document.getElementById('cart-count').innerText = unsentCart.length;
+            const btnText = document.getElementById('btn-text');
+            btnText.innerText = "Added!";
+            setTimeout(() => { btnText.innerText = "Send Batch to Kitchen"; }, 1000);
+        };
+
+        window.sendToKitchen = function() {
+            if(unsentCart.length === 0) return alert("Select some items first.");
+            document.getElementById('btn-text').innerText = "Sending...";
+            
+            let batchTotal = unsentCart.reduce((sum, item) => sum + item.price, 0);
+            const ordersRef = ref(db, 'orders/');
+            
+            push(ordersRef, {
+                table: currentTable,
+                items: unsentCart,
+                status: "Pending",
+                total: batchTotal,
+                time: new Date().toLocaleTimeString()
+            }).then(() => {
+                alert("Items sent! The kitchen will review your order shortly.");
+                unsentCart = [];
+                document.getElementById('cart-count').innerText = "0";
+                document.getElementById('btn-text').innerText = "Send Batch to Kitchen";
+
+                // Developer Testing: Automatically open kitchen display in a new tab
+                window.open('/kitchen.html', '_blank');
+            });
+        };
+
+        // Bill Rendering
+        window.viewBill = function() {
+            if(unsentCart.length > 0) {
+                if(!confirm("You have unsent items in your cart! Click OK to ignore them and view your bill, or Cancel to go back.")) return;
+            }
+            renderBill();
+            document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-bill').classList.remove('hidden');
+        };
+
+        window.backToMenu = function() {
+            document.getElementById('screen-bill').classList.add('hidden');
+            document.getElementById('screen-menu').classList.remove('hidden');
+        };
+
+        function renderBill() {
+            const list = document.getElementById('bill-list');
+            list.innerHTML = "";
+            let grandTotal = 0;
+
+            if(liveDatabaseOrders.length === 0) {
+                list.innerHTML = "<p class='italic text-on-surface-variant'>You haven't sent anything to the kitchen yet.</p>";
+                document.getElementById('bill-total').innerText = "$0.00";
+                return;
+            }
+
+            liveDatabaseOrders.forEach(order => {
+                grandTotal += order.total;
+                let itemsHtml = '';
+                order.items.forEach(item => {
+                    itemsHtml += `<div class="flex justify-between text-sm mb-1"><span class="font-bold text-on-surface">${item.name}</span><span>$${item.price.toFixed(2)}</span></div>`;
+                });
+
+                let statusColor = "text-orange-500"; 
+                let statusIcon = "schedule";
+                if(order.status === "Preparing") { statusColor = "text-blue-500"; statusIcon = "skillet"; }
+                if(order.status === "Served") { statusColor = "text-tertiary"; statusIcon = "check_circle"; }
+
+                list.innerHTML += `
+                    <li class="bg-surface-container-lowest p-4 rounded-xl shadow-sm border-l-4 border-outline-variant">
+                        <div class="flex justify-between items-center mb-3 pb-2 border-b border-outline-variant/30">
+                            <span class="text-xs text-on-surface-variant font-mono">Ordered at ${order.time}</span>
+                            <div class="flex items-center gap-1 ${statusColor} font-bold text-[10px] uppercase tracking-widest">
+                                <span class="material-symbols-outlined text-sm">${statusIcon}</span> ${order.status}
+                            </div>
+                        </div>
+                        ${itemsHtml}
+                    </li>`;
+            });
+            
+            document.getElementById('bill-total').innerText = `$${grandTotal.toFixed(2)}`;
+        }
+
+        // Payment Processing -> Rating Screen
+        window.processPayment = function(method) {
+            if(liveDatabaseOrders.length === 0) return alert("Your bill is empty!");
+            
+            if(method === 'Paytm / PhonePe (UPI)') alert("Scan the QR code printed on your table. Awaiting payment...");
+            else if(method === 'Credit/Debit Card') alert("Please tap your card on the tablet reader.");
+            else alert("Your server will be over shortly to collect the cash.");
+
+            // Mark orders as paid in database
+            liveDatabaseOrders.forEach(order => {
+                const specificOrderRef = ref(db, 'orders/' + order.id);
+                update(specificOrderRef, { status: "Paid", paymentMethod: method });
+            });
+
+            // Show Rating Screen
+            document.getElementById('screen-bill').classList.add('hidden');
+            document.getElementById('screen-rating').classList.remove('hidden');
+        };
+
+        // Feedback Submission -> Back to Start
+        window.submitFeedback = function(stars) {
+            // Color the selected stars
+            const starElements = document.getElementById('star-container').children;
+            for(let i=0; i<5; i++) {
+                if(i < stars) starElements[i].classList.replace('text-outline-variant', 'text-primary');
+            }
+
+            // Wait 1 second, then reset app completely
+            setTimeout(() => {
+                alert(`Thank you for your ${stars}-Star feedback! We hope to see you again soon.`);
+                
+                // Full App Reset
+                currentTable = null;
+                unsentCart = [];
+                liveDatabaseOrders = [];
+                document.getElementById('table-input').value = "";
+                document.getElementById('cart-count').innerText = "0";
+                
+                // Reset Stars UI for next guest
+                for(let i=0; i<5; i++) {
+                    starElements[i].classList.replace('text-primary', 'text-outline-variant');
+                }
+
+                // Go back to the elegant Check-in screen
+                document.getElementById('screen-rating').classList.add('hidden');
+                document.getElementById('screen-checkin').classList.remove('hidden');
+            }, 800);
+        };
+    </script>
+</body>
+</html>

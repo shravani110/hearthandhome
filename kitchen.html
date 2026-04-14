@@ -1,0 +1,111 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Kitchen Display System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white p-8">
+
+    <header class="flex justify-between items-center mb-8 border-b border-gray-700 pb-4">
+        <h1 class="text-3xl font-bold tracking-tight">Kitchen Display</h1>
+        <div id="status-badge" class="bg-red-600 px-4 py-1 rounded-full text-sm font-bold shadow-lg animate-pulse">Connecting...</div>
+    </header>
+
+    <div id="orders-grid" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+        import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-database.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDH1juunh7_BhkdR8pVtl8LUMPAt9FlyxE",
+            authDomain: "the-hearth-and-home.firebaseapp.com",
+            databaseURL: "https://the-hearth-and-home-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "the-hearth-and-home",
+            storageBucket: "the-hearth-and-home.firebasestorage.app",
+            messagingSenderId: "674762705360",
+            appId: "1:674762705360:web:3351adabc79ac15f4e51d5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
+
+        signInAnonymously(auth).then(() => {
+            const badge = document.getElementById('status-badge');
+            badge.innerText = "Database Live";
+            badge.classList.remove('bg-red-600');
+            badge.classList.add('bg-green-600', 'animate-pulse');
+        });
+
+        const ordersRef = ref(db, 'orders/');
+        onValue(ordersRef, (snapshot) => {
+            const grid = document.getElementById('orders-grid');
+            grid.innerHTML = ''; 
+            
+            snapshot.forEach((childSnapshot) => {
+                const orderId = childSnapshot.key;
+                const order = childSnapshot.val();
+                
+                if(order.status === "Served" || order.status === "Paid") return;
+                
+                const itemCounts = {};
+                if(order.items) {
+                    order.items.forEach(item => {
+                        itemCounts[item.name] = (itemCounts[item.name] || 0) + 1;
+                    });
+                }
+                
+                let itemsHtml = '';
+                for (const [name, count] of Object.entries(itemCounts)) {
+                    itemsHtml += `<li class="border-b border-gray-700 py-3 text-lg flex justify-between">
+                        <span>${name}</span>
+                        <span class="bg-gray-700 px-3 py-1 rounded-full text-sm font-bold text-orange-400">x${count}</span>
+                    </li>`;
+                }
+
+                let actionBtn = "";
+                let statusBadge = "";
+
+                if(order.status === "Pending") {
+                    statusBadge = `<span class="bg-gray-700 text-gray-300 px-2 py-1 rounded text-xs font-bold uppercase">Pending Acceptance</span>`;
+                    actionBtn = `<button onclick="updateStatus('${orderId}', 'Preparing')" class="w-full bg-blue-600 py-5 font-bold tracking-widest uppercase hover:bg-blue-500 transition-colors text-lg flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                        Accept & Prepare
+                    </button>`;
+                } else if (order.status === "Preparing") {
+                    statusBadge = `<span class="bg-blue-800 text-blue-100 px-2 py-1 rounded text-xs font-bold uppercase animate-pulse">Chef is Preparing</span>`;
+                    actionBtn = `<button onclick="updateStatus('${orderId}', 'Served')" class="w-full bg-green-600 py-5 font-bold tracking-widest uppercase hover:bg-green-500 transition-colors text-lg flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                        Mark as Served
+                    </button>`;
+                }
+
+                const ticket = document.createElement('div');
+                ticket.className = 'bg-gray-800 border-t-8 border-orange-500 rounded-lg shadow-xl overflow-hidden flex flex-col';
+                ticket.innerHTML = `
+                    <div class="p-6 flex-grow">
+                        <div class="flex justify-between items-start mb-4">
+                            <h2 class="text-3xl font-black text-white tracking-tighter">TABLE ${order.table}</h2>
+                            <span class="text-gray-400 font-mono text-sm">${order.time}</span>
+                        </div>
+                        <div class="mb-6">${statusBadge}</div>
+                        <ul class="mb-4">${itemsHtml}</ul>
+                    </div>
+                    ${actionBtn}
+                `;
+                grid.appendChild(ticket);
+            });
+        });
+
+        window.updateStatus = function(orderId, newStatus) {
+            const specificOrderRef = ref(db, 'orders/' + orderId);
+            update(specificOrderRef, { status: newStatus });
+        };
+    </script>
+</body>
+</html>
